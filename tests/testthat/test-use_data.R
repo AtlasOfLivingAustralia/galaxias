@@ -88,6 +88,16 @@ test_that("check_data_type() identifies occurrences/events correctly", {
     parentEventID = c("123s", "123f"),
     decimalLatitude = c(-25, -25)
   )
+  df_occ_with_event <- tibble::tibble(
+    eventID = c("e1", "e2"),
+    occurrenceID = c("123s", "123f"),
+    decimalLatitude = c(-25, -25)
+  )
+  df_occ_with_parent_event <- tibble::tibble(
+    parentEventID = c("p1", "p2"),
+    occurrenceID = c("123s", "123f"),
+    decimalLatitude = c(-25, -25)
+  )
   
   # tests
   type <- check_data_type(df_occ)
@@ -96,6 +106,38 @@ test_that("check_data_type() identifies occurrences/events correctly", {
   expect_equal(type, "event")
   type <- check_data_type(df_events2)
   expect_equal(type, "event")
+  type <- check_data_type(df_occ_with_event)
+  expect_equal(type, "occurrence")
+  type <- check_data_type(df_occ_with_parent_event)
+  expect_equal(type, "occurrence")
+})
+
+test_that("use_data() saves occurrences linked to events as occurrences.csv", {
+  # set up
+  temp_dir <- withr::local_tempdir()
+  usethis::local_project(temp_dir, force = TRUE)
+  df_event <- tibble::tibble(
+    decimalLatitude = c(44.4, 44.4)
+  ) |>
+    dplyr::mutate(
+      eventID = random_id()
+    )
+  df_occ <- tibble::tibble(
+    eventID = df_event$eventID,
+    decimalLatitude = c(44.4, 44.4)
+  ) |>
+    dplyr::mutate(
+      occurrenceID = random_id()
+    )
+  
+  # tests
+  df_event |> use_data(quiet = TRUE)
+  df_occ |> use_data(quiet = TRUE)
+  expect_in(c("events.csv", "occurrences.csv"), list.files("data-publish"))
+  expect_equal(nrow(readr::read_csv("data-publish/occurrences.csv", show_col_types = FALSE)), 2)
+  
+  # clean up
+  unlink(temp_dir)
 })
 
 test_that("use_data() works with no arguments", {

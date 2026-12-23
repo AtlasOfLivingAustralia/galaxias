@@ -114,7 +114,8 @@ check_is_data <- function(obj, error_call = rlang::caller_env()) {
 #' @keywords Internal
 check_data_type <- function(data, error_call = rlang::caller_env()) {
   
-  if (any(colnames(data) %in% c("eventID", "parentEventID"))) {
+  cols <- colnames(data)
+  if (any(cols %in% c("eventID", "parentEventID")) && !("occurrenceID" %in% cols)) {
     # Event
     type <- "event"
     file_name <- "events.csv"
